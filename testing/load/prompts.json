@@ -1,0 +1,22 @@
+[
+  "Summarize a deployment status update in one sentence.",
+  "Classify this note as a question or a statement: the build finished.",
+  "Rewrite this instruction more briefly: restart the worker after the probe fails.",
+  "List two differences between a retry and a timeout.",
+  "Explain what a readiness probe is in one sentence.",
+  "Translate this into Spanish: the queue is empty.",
+  "Extract the number from this sentence: latency was 240 ms.",
+  "Name a safe default for a missing optional header.",
+  "Write a one-line commit message for adding a health check.",
+  "Turn this into a question: the cache expired.",
+  "Suggest a shorter name for a flag that sets the request timeout.",
+  "Count the words in this sentence: mock traffic stays on the local server.",
+  "Give one reason to prefer an image digest over a floating tag.",
+  "Paraphrase this: the circuit opened after repeated failures.",
+  "Identify the verb in this sentence: scale the deployment.",
+  "Write a short error message for a rate limit.",
+  "Convert 30 seconds to milliseconds.",
+  "State whether high is more severe than medium.",
+  "Draft a one-sentence runbook step for checking pod logs.",
+  "Explain what a software bill of materials lists."
+]

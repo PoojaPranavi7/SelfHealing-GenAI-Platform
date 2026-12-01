@@ -1,0 +1,10 @@
+directory:
+  - terraform
+  - helm
+framework:
+  - terraform
+  - kubernetes
+  - helm
+compact: true
+download-external-modules: false
+soft-fail: false

@@ -1,0 +1,10 @@
+Metadata-Version: 2.4
+Name: self-healing-genai-platform
+Version: 0.1.0
+Summary: Self-healing GenAI platform for automated reliability, recovery, and observability.
+Requires-Python: >=3.11
+Requires-Dist: fastapi==0.165.0
+Requires-Dist: uvicorn[standard]==0.55.0
+Requires-Dist: httpx==0.29.0
+Requires-Dist: pydantic>=2
+Requires-Dist: pydantic-settings==2.16.3

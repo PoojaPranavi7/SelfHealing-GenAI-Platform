@@ -1,0 +1,2 @@
+# Dev overlay only. No production values.
+replicaCount: 1

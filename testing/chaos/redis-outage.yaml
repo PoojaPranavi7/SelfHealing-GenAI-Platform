@@ -1,0 +1,27 @@
+# Failure F4, context.md section 9: Redis unavailable.
+# Expected automated response: the rate limiter fails open (log + sev-2).
+# Gateway pods use the chart label app.kubernetes.io/name=genai-platform.
+# Redis pods in chaos-testing must use app.kubernetes.io/name=redis.
+# Selector namespace is chaos-testing. Do not point this at the genai namespace.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: redis-outage
+  namespace: chaos-testing
+spec:
+  action: partition
+  mode: all
+  selector:
+    namespaces:
+      - chaos-testing
+    labelSelectors:
+      app.kubernetes.io/name: genai-platform
+  direction: both
+  target:
+    mode: all
+    selector:
+      namespaces:
+        - chaos-testing
+      labelSelectors:
+        app.kubernetes.io/name: redis
+  duration: 3m

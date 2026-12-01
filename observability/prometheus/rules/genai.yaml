@@ -1,0 +1,107 @@
+groups:
+  - name: genai.recording
+    rules:
+      - record: genai:request_rate:rate5m
+        expr: sum by (provider, model) (rate(genai_requests_total[5m]))
+      - record: genai:error_rate:ratio5m
+        expr: |
+          sum by (provider, model) (rate(genai_requests_total{status=~"5.."}[5m]))
+          /
+          sum by (provider, model) (rate(genai_requests_total[5m]))
+      - record: genai:latency_p95:5m
+        expr: histogram_quantile(0.95, sum by (le, provider, model) (rate(genai_request_duration_seconds_bucket[5m])))
+  - name: genai.slo
+    # context.md §4: gateway availability is 99.9% monthly, measured at the gateway
+    # entry. The monthly error budget is 1 - 0.999 = 0.001. A burn alert fires only
+    # when both windows of a pair are above the same multiple of that budget.
+    rules:
+      - alert: GenaiGatewayErrorBudgetBurnFast
+        expr: |
+          (
+            sum(rate(genai_requests_total{boundary="gateway",status=~"5.."}[5m]))
+            /
+            sum(rate(genai_requests_total{boundary="gateway"}[5m]))
+          ) > (14.4 * 0.001)
+          and
+          (
+            sum(rate(genai_requests_total{boundary="gateway",status=~"5.."}[1h]))
+            /
+            sum(rate(genai_requests_total{boundary="gateway"}[1h]))
+          ) > (14.4 * 0.001)
+        labels:
+          severity: page
+          service: genai-gateway
+        annotations:
+          summary: Gateway error budget is burning at 14.4x
+          description: Gateway availability SLO is 99.9% monthly. The 5m and 1h error ratios both exceed 14.4 times the 0.1% error budget.
+      - alert: GenaiGatewayErrorBudgetBurnSlow
+        expr: |
+          (
+            sum(rate(genai_requests_total{boundary="gateway",status=~"5.."}[30m]))
+            /
+            sum(rate(genai_requests_total{boundary="gateway"}[30m]))
+          ) > (6 * 0.001)
+          and
+          (
+            sum(rate(genai_requests_total{boundary="gateway",status=~"5.."}[6h]))
+            /
+            sum(rate(genai_requests_total{boundary="gateway"}[6h]))
+          ) > (6 * 0.001)
+        labels:
+          severity: ticket
+          service: genai-gateway
+        annotations:
+          summary: Gateway error budget is burning at 6x
+          description: Gateway availability SLO is 99.9% monthly. The 30m and 6h error ratios both exceed 6 times the 0.1% error budget.
+  - name: genai.failures
+    rules:
+      # context.md §9 F1: intervene after 3 restarts in 10 minutes.
+      - alert: GenaiVllmPodRestarting
+        expr: |
+          sum by (namespace, pod) (
+            increase(kube_pod_container_status_restarts_total{container="vllm"}[10m])
+          ) > 3
+        labels:
+          severity: page
+          service: genai-gateway
+        annotations:
+          summary: vLLM container restarted more than 3 times in 10 minutes
+          description: context.md §9 F1. The vLLM container restarted more than 3 times in 10 minutes.
+      # context.md §4 P95 is 2.0s. §9 F2 escalates when that lasts more than 15 minutes.
+      - alert: GenaiVllmLatencySlow
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(genai_request_duration_seconds_bucket{boundary="provider",provider="vllm"}[15m]))) > 2.0
+        labels:
+          severity: ticket
+          service: genai-gateway
+        annotations:
+          summary: vLLM provider p95 latency is above 2s for 15 minutes
+          description: context.md §9 F2. Provider vLLM p95 over 15 minutes is above the 2.0s latency SLO.
+      # context.md §9 F3: any Vertex 429 rate escalates immediately. The 5m window matches the recording rules.
+      - alert: GenaiVertexQuotaExhausted
+        expr: |
+          sum(rate(genai_requests_total{boundary="provider",provider="vertex",status="429"}[5m])) > 0
+        labels:
+          severity: ticket
+          service: genai-gateway
+        annotations:
+          summary: Vertex provider is returning 429
+          description: context.md §9 F3. Vertex provider calls are returning status 429.
+      # context.md §9 F4: Redis connection errors fail the rate limiter open. Escalation is immediate.
+      - alert: GenaiRateLimiterFailedOpen
+        expr: increase(genai_rate_limiter_failed_open_total[5m]) > 0
+        labels:
+          severity: page
+          service: genai-gateway
+        annotations:
+          summary: Rate limiter failed open
+          description: context.md §9 F4. The rate limiter allowed requests because Redis could not be reached.
+      # context.md §9 F9: a node whose Ready condition is not true.
+      - alert: GenaiNodeNotReady
+        expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+        labels:
+          severity: page
+          service: genai-gateway
+        annotations:
+          summary: A node is not Ready
+          description: context.md §9 F9. A node's Ready condition is not true.

@@ -1,0 +1,23 @@
+# Chart: jaegertracing/jaeger-operator.
+# The operator reconciles the Jaeger resource below. The all-in-one collector
+# receives OTLP from the gateway: gRPC on 4317 and HTTP on 4318.
+#
+#   helm upgrade --install jaeger-operator jaegertracing/jaeger-operator \
+#     --namespace observability --create-namespace \
+#     --values observability/jaeger/values.yaml
+
+jaeger:
+  create: true
+  spec:
+    strategy: allInOne
+    allInOne:
+      options:
+        collector:
+          otlp:
+            enabled: true
+            grpc:
+              host-port: 0.0.0.0:4317
+            http:
+              host-port: 0.0.0.0:4318
+    storage:
+      type: memory

@@ -1,0 +1,95 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "genai-platform.fullname" . }}
+  labels:
+    {{- include "genai-platform.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "genai-platform.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  {{- if .Values.networkPolicy.ingressNginx.enabled }}
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.ingressNginx.namespace | quote }}
+          podSelector:
+            matchLabels:
+              {{ .Values.networkPolicy.ingressNginx.labelKey | quote }}: {{ .Values.networkPolicy.ingressNginx.labelValue | quote }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.service.port }}
+  {{- end }}
+  # TODO: Redis TCP 6379, Postgres TCP 5432, and vLLM TCP 8000 are omitted. Their pod selectors are not defined here.
+  {{- if or .Values.networkPolicy.kubeDns.enabled .Values.networkPolicy.vertex.enabled }}
+  egress:
+    {{- if .Values.networkPolicy.kubeDns.enabled }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.kubeDns.namespace | quote }}
+          podSelector:
+            matchLabels:
+              {{ .Values.networkPolicy.kubeDns.labelKey | quote }}: {{ .Values.networkPolicy.kubeDns.labelValue | quote }}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    {{- end }}
+    {{- if .Values.networkPolicy.vertex.enabled }}
+    # TODO: tighten via an egress gateway later. Port 443 only; this is not open egress.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+    {{- end }}
+  {{- end }}
+  {{- if .Values.networkPolicy.redis.enabled }}
+    # TODO: Redis TCP 6379. This chart does not define the Redis pods.
+    # Fill namespace and pod labels before uncommenting. An empty selector would match every pod.
+    # - to:
+    #     - namespaceSelector:
+    #         matchLabels:
+    #           kubernetes.io/metadata.name: REPLACE_NAMESPACE
+    #       podSelector:
+    #         matchLabels:
+    #           app.kubernetes.io/name: REPLACE_NAME
+    #   ports:
+    #     - protocol: TCP
+    #       port: 6379
+    {{- end }}
+    {{- if .Values.networkPolicy.postgres.enabled }}
+    # TODO: Postgres TCP 5432. This chart does not define the Postgres pods.
+    # Fill namespace and pod labels before uncommenting. An empty selector would match every pod.
+    # - to:
+    #     - namespaceSelector:
+    #         matchLabels:
+    #           kubernetes.io/metadata.name: REPLACE_NAMESPACE
+    #       podSelector:
+    #         matchLabels:
+    #           app.kubernetes.io/name: REPLACE_NAME
+    #   ports:
+    #     - protocol: TCP
+    #       port: 5432
+    {{- end }}
+    {{- if .Values.networkPolicy.vllm.enabled }}
+    # TODO: vLLM Service TCP 8000. Pods from templates/vllm-deployment.yaml are labeled app.kubernetes.io/name=vllm.
+    # Fill namespace and pod labels before uncommenting. An empty selector would match every pod.
+    # - to:
+    #     - namespaceSelector:
+    #         matchLabels:
+    #           kubernetes.io/metadata.name: REPLACE_NAMESPACE
+    #       podSelector:
+    #         matchLabels:
+    #           app.kubernetes.io/name: REPLACE_NAME
+    #   ports:
+    #     - protocol: TCP
+    #       port: 8000
+    {{- end }}

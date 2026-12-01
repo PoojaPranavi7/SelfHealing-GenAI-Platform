@@ -1,0 +1,22 @@
+# Dev only. valueFiles are relative to helm/genai-platform.
+# Replace {{OWNER}}. This repo has no git remote yet.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: genai-platform
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: "https://github.com/{{OWNER}}/self-healing-genai-platform.git"
+    targetRevision: HEAD
+    path: helm/genai-platform
+    helm:
+      valueFiles:
+        - ../../gitops/envs/dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: genai
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

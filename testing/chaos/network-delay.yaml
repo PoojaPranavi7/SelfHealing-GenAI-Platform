@@ -1,0 +1,19 @@
+# Failure F2, context.md section 9: vLLM slow responses.
+# Expected automated response: circuit-break and fall back to Vertex AI.
+# Selector namespace is chaos-testing. Do not point this at the genai namespace.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: network-delay
+  namespace: chaos-testing
+spec:
+  action: delay
+  mode: all
+  selector:
+    namespaces:
+      - chaos-testing
+    labelSelectors:
+      app.kubernetes.io/name: vllm
+  delay:
+    latency: 2s
+  duration: 5m

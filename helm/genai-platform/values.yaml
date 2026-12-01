@@ -1,0 +1,94 @@
+image:
+  # Replace OWNER with the GHCR owner. It is not known in this repo.
+  repository: ghcr.io/{{OWNER}}/genai-gateway
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+# The HorizontalPodAutoscaler owns the replica count. minReplicas is the floor.
+replicaCount: 2
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+keda:
+  enabled: false
+  # Prometheus base URL. Required when enabled. Not a secret.
+  serverAddress: ""
+  threshold: 10
+analysis:
+  # Prometheus base URL for canary analysis. Not a secret.
+  prometheusAddress: ""
+resources:
+  requests: {cpu: 250m, memory: 512Mi}
+  limits: {cpu: 1000m, memory: 1Gi}
+service:
+  type: ClusterIP
+  port: 8000
+serviceMonitor:
+  enabled: false
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+podAnnotations:
+  vault.hashicorp.com/agent-inject: "true"
+  vault.hashicorp.com/role: "genai-gateway"
+  vault.hashicorp.com/agent-inject-secret-vertex.json: "secret/data/genai/vertex"
+  vault.hashicorp.com/agent-inject-template-vertex.json: '{{- with secret "secret/data/genai/vertex" -}}{{ .Data.data | toJSON }}{{- end }}'
+  vault.hashicorp.com/agent-inject-secret-postgres.json: "secret/data/genai/postgres"
+  vault.hashicorp.com/agent-inject-template-postgres.json: '{{- with secret "secret/data/genai/postgres" -}}{{ .Data.data | toJSON }}{{- end }}'
+  vault.hashicorp.com/agent-inject-secret-redis.json: "secret/data/genai/redis"
+  vault.hashicorp.com/agent-inject-template-redis.json: '{{- with secret "secret/data/genai/redis" -}}{{ .Data.data | toJSON }}{{- end }}'
+  vault.hashicorp.com/agent-inject-secret-pagerduty.json: "secret/data/genai/pagerduty"
+  vault.hashicorp.com/agent-inject-template-pagerduty.json: '{{- with secret "secret/data/genai/pagerduty" -}}{{ .Data.data | toJSON }}{{- end }}'
+env: {}
+probes:
+  startup:
+    failureThreshold: 30
+    periodSeconds: 2
+  liveness:
+    failureThreshold: 3
+    periodSeconds: 10
+    timeoutSeconds: 2
+  readiness:
+    failureThreshold: 2
+    periodSeconds: 5
+    timeoutSeconds: 2
+  preStop:
+    sleepSeconds: 10
+pdb:
+  minAvailable: 1
+networkPolicy:
+  ingressNginx:
+    enabled: true
+    namespace: ingress-nginx
+    labelKey: app.kubernetes.io/name
+    labelValue: ingress-nginx
+  redis:
+    enabled: false
+  postgres:
+    enabled: false
+  vllm:
+    enabled: false
+  kubeDns:
+    enabled: true
+    namespace: kube-system
+    labelKey: k8s-app
+    labelValue: kube-dns
+  vertex:
+    enabled: true
+# {{MODEL_NAME}} is not a Hugging Face repository. Replace it only after that model is acknowledged.
+vllm:
+  model: "{{MODEL_NAME}}"
+  gpuType: nvidia-l4
+  port: 8000
+  replicas: 1
+  image:
+    repository: vllm/vllm-openai
+    tag: v0.34.0
+    pullPolicy: IfNotPresent
+  resources:
+    requests: {cpu: 2, memory: 16Gi}
+    limits:
+      nvidia.com/gpu: 1
+      cpu: 4
+      memory: 32Gi

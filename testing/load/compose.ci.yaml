@@ -1,0 +1,5 @@
+# Publishes the mock-vLLM port for CI load tests. No Vertex service is defined.
+services:
+  mock-vllm:
+    ports:
+      - "8080:8080"

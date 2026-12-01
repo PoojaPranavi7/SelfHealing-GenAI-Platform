@@ -1,0 +1,35 @@
+# Stub values for Grafana Loki installed beside kube-prometheus-stack.
+# The gateway writes JSON to stdout. Promtail is a node DaemonSet and reads
+# container logs from the node. Do not add a logging sidecar to the gateway.
+#
+#   helm upgrade --install loki grafana/loki \
+#     --namespace monitoring --values observability/loki/values.yaml
+#   helm upgrade --install promtail grafana/promtail \
+#     --namespace monitoring --values observability/loki/values.yaml
+#
+# Each chart ignores keys it does not define.
+
+deploymentMode: SingleBinary
+
+loki:
+  auth_enabled: false
+  commonConfig:
+    replication_factor: 1
+  storage:
+    type: filesystem
+
+singleBinary:
+  replicas: 1
+
+read:
+  replicas: 0
+write:
+  replicas: 0
+backend:
+  replicas: 0
+
+promtail:
+  config:
+    clients:
+      # Service created by the Loki release above, in the monitoring namespace.
+      - url: http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push

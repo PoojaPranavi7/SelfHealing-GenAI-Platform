@@ -1,0 +1,18 @@
+{{- if .Values.keda.enabled }}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ include "genai-platform.fullname" . }}-vllm
+  labels:
+    {{- include "genai-platform.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    # templates/vllm-deployment.yaml is named vllm.
+    name: vllm
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: {{ required "keda.serverAddress is required when keda.enabled is true" .Values.keda.serverAddress | quote }}
+        query: 'genai_inference_queue_depth{job="vllm"}'
+        threshold: {{ .Values.keda.threshold | quote }}
+{{- end }}

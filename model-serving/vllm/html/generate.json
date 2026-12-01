@@ -1,0 +1,5 @@
+{
+  "text": "mock-vllm",
+  "provider": "vllm",
+  "model": "{{MODEL_NAME}}"
+}

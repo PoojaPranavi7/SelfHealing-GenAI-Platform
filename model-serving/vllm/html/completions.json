@@ -1,0 +1,12 @@
+{
+  "choices": [
+    {
+      "text": "mock-vllm",
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1,
+    "completion_tokens": 1
+  }
+}

@@ -1,0 +1,21 @@
+# Failure F1, context.md section 9: vLLM pod crash.
+# Expected automated response: the pod restarts.
+# gracePeriod 0, duration 10s. The intended spacing between kills is 1m.
+# Chaos Mesh 2.8.9 PodChaos has no action-interval field, and this file is not a Schedule.
+# Do not run it on a timer unless a ticket authorizes that window.
+# Selector namespace is chaos-testing. Do not point this at the genai namespace.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: pod-kill
+  namespace: chaos-testing
+spec:
+  action: pod-kill
+  mode: one
+  selector:
+    namespaces:
+      - chaos-testing
+    labelSelectors:
+      app.kubernetes.io/name: vllm
+  gracePeriod: 0
+  duration: 10s

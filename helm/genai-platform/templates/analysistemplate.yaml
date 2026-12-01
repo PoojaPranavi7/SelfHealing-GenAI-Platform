@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: error-and-latency
+  labels:
+    {{- include "genai-platform.labels" . | nindent 4 }}
+spec:
+  metrics:
+    # failureLimit 1 aborts when failed measurements exceed 1, so the second failure stops the Rollout.
+    # Two consecutive successes finish the step. An omitted interval would take only one sample.
+    - name: error-rate
+      interval: 1m
+      failureLimit: 1
+      consecutiveSuccessLimit: 2
+      successCondition: result[0] < 0.02
+      provider:
+        prometheus:
+          address: {{ .Values.analysis.prometheusAddress | quote }}
+          query: |
+            sum(rate(genai_requests_total{status=~"5..",revision="{{ "{{ .canary }}" }}",boundary="gateway"}[2m])) / sum(rate(genai_requests_total{revision="{{ "{{ .canary }}" }}",boundary="gateway"}[2m]))
+    - name: p95-latency
+      interval: 1m
+      failureLimit: 1
+      consecutiveSuccessLimit: 2
+      successCondition: result[0] < 2.0
+      provider:
+        prometheus:
+          address: {{ .Values.analysis.prometheusAddress | quote }}
+          query: |
+            histogram_quantile(0.95, sum(rate(genai_request_duration_seconds_bucket{revision="{{ "{{ .canary }}" }}",boundary="gateway"}[2m])) by (le))

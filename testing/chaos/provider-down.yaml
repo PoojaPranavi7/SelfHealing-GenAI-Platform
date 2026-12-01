@@ -1,0 +1,18 @@
+# Failures F2 and F9, context.md section 9. This pod-failure stands in for both.
+# F2 vLLM slow responses. Expected automated response: circuit-break and fall back to Vertex AI.
+# F9 zone outage. Expected automated response: the workload reschedules via multi-zone.
+# Selector namespace is chaos-testing. Do not point this at the genai namespace.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: provider-down
+  namespace: chaos-testing
+spec:
+  action: pod-failure
+  mode: all
+  selector:
+    namespaces:
+      - chaos-testing
+    labelSelectors:
+      app.kubernetes.io/name: vllm
+  duration: 10m

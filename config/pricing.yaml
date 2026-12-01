@@ -1,0 +1,13 @@
+# TODO: fill from provider pricing page
+# "{{MODEL_NAME}}" is quoted because "{" starts a YAML flow mapping.
+providers:
+  vllm:
+    models:
+      "{{MODEL_NAME}}":
+        input_per_1k_tokens: 0.0
+        output_per_1k_tokens: 0.0
+  vertex:
+    models:
+      "{{MODEL_NAME}}":
+        input_per_1k_tokens: 0.0
+        output_per_1k_tokens: 0.0

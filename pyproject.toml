@@ -1,0 +1,80 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "self-healing-genai-platform"
+version = "0.1.0"
+description = "Self-healing GenAI platform for automated reliability, recovery, and observability."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.165.0",
+    "uvicorn[standard]==0.55.0",
+    "httpx==0.29.0",
+    "pydantic>=2",
+    "pydantic-settings==2.16.3",
+    "google-cloud-aiplatform==2.10.0",
+    "google-genai==2.34.0",
+    "tenacity==9.1.4",
+    "pybreaker==1.4.1",
+    "slowapi==0.1.10",
+    "limits==5.8.0",
+    "redis==8.2.0",
+    "prometheus-client==0.26.0",
+    "pyyaml==6.0.4",
+    "opentelemetry-sdk==1.45.2",
+    "opentelemetry-exporter-otlp-proto-grpc==1.45.2",
+    "opentelemetry-instrumentation-fastapi==0.66b2",
+    "opentelemetry-instrumentation-httpx==0.66b2",
+    "structlog==26.1.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+    "mypy==2.4.1",
+    "bandit==1.9.4",
+    "pip-audit==2.10.1",
+    "respx==0.23.1",
+    "fakeredis==2.41.0",
+    "lupa==2.6",
+    "types-PyYAML==6.0.12.20261122",
+]
+ops = [
+    "kubernetes==37.0.3",
+    "locust==2.47.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["application*", "recovery*"]
+exclude = ["tests*"]
+
+[tool.ruff]
+required-version = "0.17.6"
+target-version = "py311"
+line-length = 88
+src = ["."]
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["application"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_return_any = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+strict_equality = true
+
+[tool.pytest.ini_options]
+minversion = "9.2"
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.bandit]
+targets = ["application"]

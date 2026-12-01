@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm
+  labels:
+    {{- include "genai-platform.vllm.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: {{ .Values.vllm.port }}
+      targetPort: http
+      protocol: TCP
+  selector:
+    {{- include "genai-platform.vllm.selectorLabels" . | nindent 4 }}

@@ -1,0 +1,36 @@
+# Template. Do not put a PagerDuty routing key or a Slack webhook here.
+# Vault Agent Injector replaces ${PAGERDUTY_ROUTING_KEY}, ${SLACK_WARNINGS_WEBHOOK},
+# and ${SLACK_INFO_WEBHOOK} from secret/data/observability/alertmanager.
+# See security/vault/README.md.
+
+route:
+  receiver: slack-info
+  routes:
+    - matchers:
+        - severity="page"
+      receiver: pagerduty-critical
+      group_wait: 30s
+      repeat_interval: 4h
+    - matchers:
+        - severity="ticket"
+      receiver: slack-warnings
+
+receivers:
+  - name: pagerduty-critical
+    pagerduty_configs:
+      - routing_key: "${PAGERDUTY_ROUTING_KEY}"
+        severity: critical
+  - name: slack-warnings
+    slack_configs:
+      - api_url: "${SLACK_WARNINGS_WEBHOOK}"
+  - name: slack-info
+    slack_configs:
+      - api_url: "${SLACK_INFO_WEBHOOK}"
+
+inhibit_rules:
+  - source_matchers:
+      - severity="page"
+    target_matchers:
+      - severity="ticket"
+    equal:
+      - service

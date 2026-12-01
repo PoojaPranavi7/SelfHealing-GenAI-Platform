@@ -1,0 +1,13 @@
+pyproject.toml
+application/__init__.py
+application/config.py
+application/api/__init__.py
+application/api/app.py
+application/api/health.py
+application/api/schemas.py
+self_healing_genai_platform.egg-info/PKG-INFO
+self_healing_genai_platform.egg-info/SOURCES.txt
+self_healing_genai_platform.egg-info/dependency_links.txt
+self_healing_genai_platform.egg-info/requires.txt
+self_healing_genai_platform.egg-info/top_level.txt
+tests/test_config.py
